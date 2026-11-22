@@ -3,9 +3,9 @@ import { AccessTokenGuard } from "../../token/guards/accees-token.guard.js";
 import { CurrentUser } from "../../user/decorators/user.decorator.js";
 import {
   changePasswordSchema,
+  requestChangePasswordSchema,
   type IRequestChangePasswordResult,
   type IStandartResponse,
-  requestChangePasswordSchema,
   type TChangePassword,
   type TRequestChangePassword,
 } from "types";

@@ -9,7 +9,7 @@ import {
   Delete,
   UseGuards,
 } from "@nestjs/common";
-import { AuthService } from "../auth.service.js";
+import { AuthService } from "./auth.service.js";
 import type { FastifyReply } from "fastify";
 import {
   authSchema,
@@ -24,8 +24,8 @@ import {
   type TVerifyCodeDto,
   type TRequestChangePassword,
 } from "types";
-import { CurrentUser } from "../../user/decorators/user.decorator.js";
-import { AccessTokenGuard } from "../../token/guards/accees-token.guard.js";
+import { CurrentUser } from "../user/decorators/user.decorator.js";
+import { AccessTokenGuard } from "../token/guards/accees-token.guard.js";
 import { minutes, Throttle } from "@nestjs/throttler";
 
 @Controller("auth")
@@ -77,8 +77,8 @@ export class AuthController {
     return this.authService.forgotPassword(dto);
   }
 
-  @Post("forgot-password/verify")
-  async verifyCodeByForgotPassword(
-    @Body({ schema: verifyCodeSchema }) dto: TVerifyCodeDto,
-  ) {}
+  // @Post("forgot-password/verify")
+  // async verifyCodeByForgotPassword(
+  //   @Body({ schema: verifyCodeSchema }) dto: TVerifyCodeDto,
+  // ) {}
 }

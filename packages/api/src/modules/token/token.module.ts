@@ -9,6 +9,10 @@ import { RefreshTokenStrategy } from "./strategies/refresh-token.strategy.js";
 import { WsAuthMiddleware } from "./ws-auth.middleware.js";
 import { WsSessionModule } from "../infra/ws-session/ws-session.module.js";
 import { RedisClientModule } from "../infra/redis/redis.module.js";
+import { ClsModule } from "nestjs-cls";
+import { ClsPluginTransactional } from "@nestjs-cls/transactional";
+import { TransactionalAdapterPrisma } from "@nestjs-cls/transactional-adapter-prisma";
+import { PrismaService } from "../prisma/prisma.service.js";
 @Module({
   imports: [
     UserModule,

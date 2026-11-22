@@ -19,6 +19,7 @@ model User {
   workspaceRequests       WorkspaceRequest[]
   todoGroupParticipants   TodoGroupParticipant[]
   userForgotPasswordCode  UserForgotPasswordCode?
+  userTwoFaCode           TwoFaCode?
   todos                   Todo[]                 @relation("CreatedTodos")
   assigneeTodos           Todo[]                 @relation("AssignedTodos")
 }
@@ -31,4 +32,26 @@ model UserForgotPasswordCode {
   attempts  Int      @default(0)
   expiresAt DateTime
   createdAt DateTime @default(now())
+}
+
+model TwoFaCode {
+  id        String        @id @default(uuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  code      String
+  type      TwoFaCodeType
+  attempts  Int           @default(0)
+
+  expiresAt DateTime
+  createdAt DateTime      @default(now())
+
+  @@unique([userId, type])
+}
+
+
+enum TwoFaCodeType {
+  ENABLE_2FA
+  LOGIN
+  DISABLE_2FA
 }

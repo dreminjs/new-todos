@@ -8,65 +8,100 @@ import {
 } from "@nestjs/common";
 import { HttpAdapterHost } from "@nestjs/core";
 import { WsException } from "@nestjs/websockets";
+import { AppError } from "../classes/app.error.js";
+
+interface NormalizedError {
+  httpStatus: number;
+  message: string | string[];
+  code?: string;
+}
 
 @Catch()
 export class AppErrorFilter implements ExceptionFilter {
+  private readonly logger = new Logger(AppErrorFilter.name);
+
   constructor(private readonly httpAdapterHost: HttpAdapterHost) {}
 
-  private readonly logger = new Logger(AppErrorFilter.name)
-
   catch(exception: unknown, host: ArgumentsHost) {
-    const { httpStatus, message } = this.normalize(exception);
-    this.logger.log("App Error", host.getType<string>())
-    switch (host.getType<string>()) {
+    const error = this.normalize(exception);
+    const contextType = host.getType<string>();
+
+    if (error.httpStatus >= 500) {
+      this.logger.error(
+        `[${contextType}] ${error.message}`,
+        exception instanceof Error ? exception.stack : String(exception),
+      );
+    } else {
+      this.logger.warn(
+        `[${contextType}] ${error.httpStatus} - ${error.message}`,
+      );
+    }
+
+    switch (contextType) {
       case "http":
-        this.handleHttp(host, httpStatus, message);
+        this.handleHttp(host, error);
         break;
       case "ws":
-        this.handleWs(host, httpStatus, message);
+        this.handleWs(host, error);
         break;
     }
   }
 
-  private handleHttp(host: ArgumentsHost, status: number, message: string) {
+  private handleHttp(host: ArgumentsHost, error: NormalizedError) {
     const { httpAdapter } = this.httpAdapterHost;
     const ctx = host.switchToHttp();
 
-      return httpAdapter.reply(
+    httpAdapter.reply(
       ctx.getResponse(),
       {
-        statusCode: status,
-        message,
+        statusCode: error.httpStatus,
+        message: error.message,
+        ...(error.code && { code: error.code }),
       },
-      status,
+      error.httpStatus,
     );
   }
 
-  private handleWs(host: ArgumentsHost, status: number, message: string) {
+  private handleWs(host: ArgumentsHost, error: NormalizedError) {
     const client = host.switchToWs().getClient();
-    client.emit("exception", { status, message });
+    client.emit("exception", {
+      status: error.httpStatus,
+      message: error.message,
+      ...(error.code && { code: error.code }),
+    });
   }
 
-  private normalize(exception: unknown): {
-    httpStatus: number;
-    message: string;
-  } {
+  private normalize(exception: unknown): NormalizedError {
+    if (exception instanceof AppError) {
+      return {
+        httpStatus: exception.httpStatus,
+        message: exception.message,
+        code: exception.code,
+      };
+    }
+
     if (exception instanceof HttpException) {
       const res = exception.getResponse();
       const message =
         typeof res === "string"
           ? res
-          : ((res as any).message ?? exception.message);
+          : ((res as { message?: string | string[] }).message ??
+            exception.message);
+
       return {
         httpStatus: exception.getStatus(),
-        message: Array.isArray(message) ? message.join(", ") : message,
+        message,
       };
-    } else if (exception instanceof WsException) {
+    }
+
+    if (exception instanceof WsException) {
       const err = exception.getError();
       return {
         httpStatus: HttpStatus.BAD_REQUEST,
         message:
-          typeof err === "string" ? err : ((err as any).message ?? "Error"),
+          typeof err === "string"
+            ? err
+            : ((err as { message?: string }).message ?? "WebSocket error"),
       };
     }
 

@@ -12,6 +12,7 @@ import * as crypto from "crypto";
 import type { IStandartResponse, TForgotPasswordDto } from "types";
 import { Transactional } from "@nestjs-cls/transactional";
 import { IChangePasswordDto } from "./dto/token.dto.js";
+import { UnauthorizedError } from "../../classes/app.error.js";
 
 @Injectable()
 export class TokenService {
@@ -76,7 +77,7 @@ export class TokenService {
         secret: this.configService.get<string>("REFRESH_TOKEN"),
       });
     } catch {
-      throw new UnauthorizedException("Invalid or expired refresh token");
+      throw new UnauthorizedError("Invalid or expired refresh token");
     }
 
     const hashedToken = this.hashToken(rawRefreshToken);
@@ -91,7 +92,7 @@ export class TokenService {
       await this.prisma.token.deleteMany({
         where: { userId: payload.userId },
       });
-      throw new UnauthorizedException(
+      throw new UnauthorizedError(
         "Access revoked due to security violation",
       );
     }

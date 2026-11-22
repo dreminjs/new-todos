@@ -16,9 +16,12 @@ export class UserService {
     private prisma: PrismaService,
     private s3Service: S3Service,
   ) {}
-
-  async findOne(args: Prisma.UserFindFirstArgs): Promise<User | null> {
-    return this.prisma.user.findFirst(args);
+  async findOne<T extends Prisma.UserFindFirstArgs>(
+    args: T,
+  ): Promise<Prisma.UserGetPayload<T> | null> {
+    return this.prisma.user.findFirst(
+      args,
+    ) as unknown as Prisma.UserGetPayload<T> | null;
   }
 
   async createOne(args: Prisma.UserCreateArgs): Promise<User> {
