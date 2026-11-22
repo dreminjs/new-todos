@@ -8,13 +8,15 @@ import type { TCreateTodoGroupBody } from "types";
 import styles from "./TodoKanbanBoard.module.css";
 import clsx from "clsx";
 
-type TodoGroupKanbanBoardHeaderProps = TCreateTodoGroupBody;
+type TodoGroupKanbanBoardHeaderProps = TCreateTodoGroupBody & {
+  isAvailableToManage?: boolean;
+};
 
 export const TodoGroupKanbanBoardHeader: FC<TodoGroupKanbanBoardHeaderProps> = (
   props,
 ) => {
-  const { groupId } = useParams();
-  const { mutate, isPending } = useUpdateTodoGroup(groupId!);
+  const { todoGroupId } = useParams();
+  const { mutate, isPending } = useUpdateTodoGroup(todoGroupId!);
   const [isTyping, setIsTyping] = useState(false);
   const onSubmit = (data: TCreateTodoGroupForm) => {
     mutate(data);
@@ -27,23 +29,29 @@ export const TodoGroupKanbanBoardHeader: FC<TodoGroupKanbanBoardHeaderProps> = (
   return (
     <header className={styles.TodoKanbanBoardHeader}>
       <h3>
-        {isTyping ? (
-          <InputGroupTodoListTitle
-            onClose={handleToggleTyping}
-            onMutate={onSubmit}
-            dto={props}
-          />
-        ) : (
-          <button
-            className={clsx(isPending && styles.groupNameLoading)}
-            disabled={isPending}
-            onClick={handleToggleTyping}
-          >
-            {props.name}
-          </button>
-        )}
+        <>
+          {isTyping ? (
+            <InputGroupTodoListTitle
+              onClose={handleToggleTyping}
+              onMutate={onSubmit}
+              dto={props}
+            />
+          ) : (
+            <button
+              className={clsx(isPending && styles.groupNameLoading)}
+              disabled={isPending}
+              {...(props.isAvailableToManage && {
+                onClick: handleToggleTyping,
+              })}
+            >
+              {props.name}
+            </button>
+          )}
+        </>
       </h3>
-      <DeleteTodoGroupButton todoGroupId={groupId} />
+      {props.isAvailableToManage && (
+        <DeleteTodoGroupButton todoGroupId={todoGroupId} />
+      )}
     </header>
   );
 };

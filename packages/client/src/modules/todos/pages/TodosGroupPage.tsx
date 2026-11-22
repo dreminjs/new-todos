@@ -7,20 +7,20 @@ import { GlobalLoadingSpinner } from "../../../shared";
 import type { TFindAllQuery } from "../model/todo.types";
 
 const TodosGroupPage = () => {
-  const { groupId } = useParams();
-  const { data: todoGroup, isPending } = useGetTodoGroup(groupId!);
+  const { todoGroupId } = useParams();
+  const { data: todoGroup, isPending } = useGetTodoGroup(todoGroupId!);
 
-  const queryFilters: TFindAllQuery = { todoGroupId: groupId, limit: 10 };
+  const queryFilters: TFindAllQuery = { todoGroupId: todoGroupId, limit: 10 };
 
   if (isPending && !todoGroup) return <GlobalLoadingSpinner />;
 
   return (
     <KanbanPageWrapper>
-      <TodoGroupKanbanBoardHeader name={todoGroup.name} />
+      <TodoGroupKanbanBoardHeader isAvailableToManage name={todoGroup.name} />
       <TodoKanbanBoard
         queryFilters={queryFilters}
         dtoContext={{
-          todoGroupId: groupId,
+          todoGroupId: todoGroupId,
         }}
       />
     </KanbanPageWrapper>

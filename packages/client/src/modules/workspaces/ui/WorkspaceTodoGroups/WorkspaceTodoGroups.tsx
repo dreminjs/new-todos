@@ -4,6 +4,7 @@ import { CreateItemButton } from "../../views/CreateItemButton/CreateItemButton"
 import { WorkspaceTodoGroupList } from "./WorkspaceTodoGroupsList";
 import { useParams } from "react-router";
 import { useGetWorkspaceInfo } from "../../api/queries";
+import { TodoGroupKanbanBoardHeader } from "../../../todos/ui/TodoKanbanBoard/TodoGroupKanbanBoardHeader";
 
 export const WorkspaceTodoGroups = () => {
   const { workspaceId } = useParams();
@@ -18,6 +19,7 @@ export const WorkspaceTodoGroups = () => {
 
   return (
     <>
+
       <WorkspaceTodoGroupList
         addTodoGroupButton={
           <>
