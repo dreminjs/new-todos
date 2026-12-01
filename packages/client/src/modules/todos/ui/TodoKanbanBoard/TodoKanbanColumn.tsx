@@ -12,11 +12,11 @@ import { PRIORITY_WEIGHT } from "../../model/todo.constants";
 import { EditTodoModal } from "../TodoModal/EditTodoModal";
 import { TodoKanbanHeader } from "./TodoKanbanHeader";
 import { useOnInView } from "react-intersection-observer";
-import type { TTodo } from "types";
+import type { TExtendedTodo, TTodo } from "types";
 import { useGetMe } from "../../../users";
 import styles from "./TodoKanbanBoard.module.css";
+import { useGetWorkspaceInfo } from "../../../workspaces";
 type TKanbanColumn = IKanbanColumn & {
-  showAssignee: boolean;
   endpoint?: string;
   queryFilters: Omit<TFindAllQuery, "deadline">;
   dtoContext: ICreateTodoContext;
@@ -24,7 +24,6 @@ type TKanbanColumn = IKanbanColumn & {
 
 export const TodoKanbanColumn: FC<TKanbanColumn> = ({
   title,
-  showAssignee,
   endpoint,
   queryFilters,
   dtoContext,
@@ -38,6 +37,9 @@ export const TodoKanbanColumn: FC<TKanbanColumn> = ({
     hasNextPage,
     fetchNextPage,
   } = useGetTodos(queryFilters, endpoint);
+
+  const { data: workspaceInfo } = useGetWorkspaceInfo(queryFilters.workspaceId);
+
   const trackingRef = useOnInView(
     (inView) => {
       if (inView && hasNextPage) {
@@ -48,7 +50,7 @@ export const TodoKanbanColumn: FC<TKanbanColumn> = ({
       rootMargin: "200px",
     },
   );
-  const currentUserId = useGetMe("id").data;
+  const currentUserId = useGetMe("id")?.data;
 
   const [editingTodo, setEditingTodo] = useState<TTodo>(null);
 
@@ -56,7 +58,7 @@ export const TodoKanbanColumn: FC<TKanbanColumn> = ({
 
   const handleTodoModalToggle = () => setTodoModalOpen((prev) => !prev);
 
-  const handleSetEditTodo = (todo: TTodo | null) => {
+  const handleSetEditTodo = (todo: TExtendedTodo | null) => {
     setEditingTodo(todo);
   };
 
@@ -70,34 +72,43 @@ export const TodoKanbanColumn: FC<TKanbanColumn> = ({
           isPostDisabled={isLoading}
         />
         <ul className={styles.TodoKanbanBoardColumnList} ref={droppableRef}>
-          {todos?.pages?.map((page) => (
-            <Fragment
-              key={`draggable-${page.nextCursor}-${queryFilters.status}`}
-            >
-              {page.items
-                .sort((a, b) => {
-                  const weightA =
-                    a.priority != null ? PRIORITY_WEIGHT[a.priority] : Infinity;
-                  const weightB =
-                    b.priority != null ? PRIORITY_WEIGHT[b.priority] : Infinity;
-                  return weightA - weightB;
-                })
-                .map((item) => (
-                  <TodoItem
-                    currentUserId={currentUserId}
-                    onChoose={handleSetEditTodo.bind(null, item)}
-                    key={`draggable-${item.id}-${queryFilters.status}`}
-                    {...item}
-                  />
-                ))}
-              <li ref={trackingRef} aria-hidden="true" />
-            </Fragment>
-          ))}
+          {
+            todos?.pages?.map((page) => (
+              <Fragment
+                key={`draggable-${page.nextCursor}-${queryFilters.status}`}
+              >
+                {page.items
+                  .sort((a, b) => {
+                    const weightA =
+                      a.priority != null
+                        ? PRIORITY_WEIGHT[a.priority]
+                        : Infinity;
+                    const weightB =
+                      b.priority != null
+                        ? PRIORITY_WEIGHT[b.priority]
+                        : Infinity;
+                    return weightA - weightB;
+                  })
+                  .map((item) => (
+                    <TodoItem
+                      isAvailableToManage={
+                        workspaceInfo?.role === "MEMBER"
+                          ? item.assigneeId === currentUserId
+                          : true
+                      }
+                      currentUserId={currentUserId}
+                      onChoose={handleSetEditTodo.bind(null, item)}
+                      key={`draggable-${item.id}-${queryFilters.status}`}
+                      {...item}
+                    />
+                  ))}
+                <li ref={trackingRef} aria-hidden="true" />
+              </Fragment>
+            ))}
         </ul>
       </li>
       {todoModalOpen && (
         <AddTodoModal
-          showAssignee={showAssignee}
           onClose={handleTodoModalToggle}
           isOpen={todoModalOpen}
           queryFilters={queryFilters}
@@ -109,7 +120,6 @@ export const TodoKanbanColumn: FC<TKanbanColumn> = ({
         <EditTodoModal
           onClose={handleSetEditTodo.bind(null, null)}
           isOpen={Boolean(editingTodo)}
-          showAssignee={showAssignee}
           dto={{
             ...editingTodo,
             status: editingTodo.status,

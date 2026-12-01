@@ -26,7 +26,7 @@ export const WorkspacesList = () => {
       >
         <ul>
           {data?.map((el) => (
-            <SidebarMenuItem label={el.name} to={`/workspaces/${el.id}`} />
+            <SidebarMenuItem label={el.name} to={`/workspaces/${el.id}/all-todos`} />
           ))}
         </ul>
       </CustomAccordion>

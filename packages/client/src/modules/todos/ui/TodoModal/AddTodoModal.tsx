@@ -21,19 +21,16 @@ import {
   buildTodoFormSchema,
   type TCreateTodoForm,
 } from "../../model/buildTodo.schema";
+import { AssigneeSelect } from "./AssigneeSelect";
 
 type TAddTodoModalProps = {
   onClose: () => void;
   isOpen: boolean;
-  showAssignee: boolean;
   queryFilters: TFindAllQuery;
   todoContext?: ICreateTodoContext;
 };
 
-export const AddTodoModal: FC<TAddTodoModalProps> = ({
-  showAssignee,
-  ...props
-}) => {
+export const AddTodoModal: FC<TAddTodoModalProps> = (props) => {
   const formSchema = useMemo(
     () => buildTodoFormSchema(props.queryFilters.planned),
     [props.queryFilters.planned],
@@ -114,6 +111,9 @@ export const AddTodoModal: FC<TAddTodoModalProps> = ({
             />
           )}
         />
+        {props.queryFilters.workspaceId && (
+          <AssigneeSelect workspaceId={props.queryFilters.workspaceId} control={control} />
+        )}
 
         <Controller
           name={"priority"}

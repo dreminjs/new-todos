@@ -15,7 +15,6 @@ export const useAuthProtection = (props: UseAuthProtectionProps) => {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    console.log(pathname);
     if (isLoading) return;
 
     const forPublicOnly = props.forPublicOnly;

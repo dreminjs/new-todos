@@ -23,6 +23,7 @@ export class WorkspaceParticipantController {
       workspaceId,
     );
   }
+
   @MinRole(WorkspaceUserRole.MANAGER)
   @UseGuards(WorkspaceRoleGuard)
   @Delete(":workspaceId/participants/:participantId/kick")

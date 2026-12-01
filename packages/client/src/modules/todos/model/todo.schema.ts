@@ -4,7 +4,7 @@ import { z } from "zod";
 export const todoFormSchema = todoSchema
   .extend({
     deadline: z.date().nullable().optional(),
-    userId: z.string().uuid().optional(),
+    assigneeId: z.string().uuid().optional(),
     priority: prioritySchema.optional().nullable(),
   })
   .omit({
@@ -12,6 +12,6 @@ export const todoFormSchema = todoSchema
     id: true,
     todoGroupId: true,
     workspaceId: true,
-    assigneeId: true,
     updatedAt: true,
+
   });

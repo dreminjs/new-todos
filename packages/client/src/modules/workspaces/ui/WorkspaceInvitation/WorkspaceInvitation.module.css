@@ -19,21 +19,17 @@
 
 .workspaceInvitationForm {
   display: flex;
-  align-items: end;
+  flex-wrap: wrap;
   gap: 5px;
 }
 
-.workspaceInvitationSubmit {
-    /*height: 100%;*/
-}
-
 .workspaceInvitationSelect {
-    width: 180px;
+  flex-basis: 150px;
 }
 
 .workspaceInvitationInput {
-    padding: 12px;
-    flex: 1;
-    border: 1px solid #ddd;
-    border-radius: 12px;
+  padding: 12px;
+  flex: 1;
+  border: 1px solid #ddd;
+  border-radius: 12px;
 }

@@ -4,6 +4,7 @@ import { Prisma, Status } from "generated/prisma/client.js";
 import { CreateTodoDto } from "./dto/todo.dto.js";
 import { EXTENDED_TODO_SELECT } from "./dto/todo.constants.js";
 import { extendedTodoSchema, TExtendedTodo } from "types";
+import { PUBLIC_USER_SELECT } from "../../../modules/user/index.js";
 
 @Injectable()
 export class TodoRepository {
@@ -27,6 +28,31 @@ export class TodoRepository {
       },
       select: EXTENDED_TODO_SELECT,
     })) as unknown as TExtendedTodo;
+  }
+
+  async findExntendedMany(params: {
+    where: Prisma.TodoWhereInput;
+    cursor?: string;
+    take: number;
+  }): Promise<TExtendedTodo[]> {
+    return this.prisma.todo.findMany({
+      ...(params.cursor && { cursor: { id: params.cursor }, skip: 1 }),
+      orderBy: {
+        createdAt: "desc",
+      },
+      omit: {
+        userId: true,
+        assigneeId: true,
+        workspaceId: true,
+        todoGroupId: true,
+      },
+      include: {
+        workspace: true,
+        todoGroup: true,
+        user: { select: PUBLIC_USER_SELECT },
+        assignee: { select: PUBLIC_USER_SELECT },
+      },
+    }) as unknown as TExtendedTodo[];
   }
 
   async findMany(args: Prisma.TodoFindManyArgs) {

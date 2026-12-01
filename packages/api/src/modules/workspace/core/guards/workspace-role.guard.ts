@@ -3,12 +3,16 @@ import {
   ExecutionContext,
   ForbiddenException,
   Injectable,
+  Logger,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { MIN_ROLE_KEY } from "../decorators/min-role.decorator.js";
 import { hasMinRole } from "../model/workspace-role.enum.js";
 import { WorkspaceParticipantService } from "../../sub/workspace-participant/workspace-participant.service.js";
-import { ForbiddenError } from "../../../../classes/app.error.js";
+import {
+  ForbiddenError,
+  NotFoundError,
+} from "../../../../classes/app.error.js";
 
 @Injectable()
 export class WorkspaceRoleGuard implements CanActivate {
@@ -17,9 +21,11 @@ export class WorkspaceRoleGuard implements CanActivate {
     private readonly workspaceParticipantService: WorkspaceParticipantService,
   ) {}
 
+  private logger = new Logger(WorkspaceRoleGuard.name);
+
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const minRole = this.reflector.get(MIN_ROLE_KEY, context.getHandler());
-    if (!minRole) return true;
+    if (!minRole) return false;
 
     const req = context.switchToHttp().getRequest();
     const userId = req.user.id;
@@ -31,7 +37,10 @@ export class WorkspaceRoleGuard implements CanActivate {
         userId,
       );
 
-    if (!participant) throw new ForbiddenError("Not a workspace member");
+    if (!participant) {
+      throw new NotFoundError("Not a workspace member");
+    }
+
     if (!hasMinRole(participant.role, minRole)) {
       throw new ForbiddenError(`Requires ${minRole} role or higher`);
     }

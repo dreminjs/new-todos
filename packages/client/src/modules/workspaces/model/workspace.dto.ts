@@ -1,6 +1,4 @@
-import { createWorkspaceInvitationSchema } from "types";
+import { createWorkspaceInvitationSchemaBody } from "types";
 
 export const createWorkspaceInvitationFormSchema =
-  createWorkspaceInvitationSchema.omit({
-    workspaceId: true,
-  });
+  createWorkspaceInvitationSchemaBody;

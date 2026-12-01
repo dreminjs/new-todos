@@ -15,7 +15,7 @@ export const MyDayPage = () => {
         endpoint="my-day"
         queryFilters={{
           limit: 10,
-          deadline: new Date(format(new Date(), "yyyy-MM-dd")),
+          // deadline: new Date(format(new Date(), "yyyy-MM-dd")),
         }}
         dtoContext={{
           isMyToday: true,

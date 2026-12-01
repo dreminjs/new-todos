@@ -22,6 +22,7 @@ import { TodoGateway } from "./todo.gateway.js";
 import { TUpdateTodoStatusDto } from "./dto/todo.types.js";
 import { PUBLIC_USER_SELECT } from "../../user/index.js";
 import { ForbiddenError, NotFoundError } from "../../../classes/app.error.js";
+import { TodoQueryBuilder } from "./todo-query.builder.js";
 
 @Injectable()
 export class TodoService {
@@ -32,7 +33,6 @@ export class TodoService {
   ) {}
 
   private logger = new Logger(TodoService.name);
-
   async createOne(
     dto: CreateTodoDto,
     currentUserId: string,
@@ -77,14 +77,14 @@ export class TodoService {
       }
     }
 
-    const result = (await this.todoRepository.createExtendedTask(
+    const result = await this.todoRepository.createExtendedTask(
       {
         ...todoData,
         workspaceId,
         assigneeId: targetAssigneeId,
       },
       currentUserId,
-    ))
+    );
 
     if (result.todoGroup?.id && result.workspace?.id) {
       await this.todoGateway.handleTodoAdded(
@@ -131,71 +131,18 @@ export class TodoService {
     userId: string,
     query: FindTodoQueryParamsDto & { isMyToday?: boolean },
   ): Promise<IItemsResponse<TExtendedTodo>> {
-    const deadlineFilter = query.deadline
-      ? {
-          gte: new Date(new Date(query.deadline).setHours(0, 0, 0, 0)),
-          lte: new Date(new Date(query.deadline).setHours(23, 59, 59, 999)),
-        }
-      : undefined;
+    const where = new TodoQueryBuilder()
+      .withUserAccess(userId)
+      .withClientFilters(query)
+      .build();
 
-    const isMyDayRequest = query.isMyToday && deadlineFilter;
+    const limit = Number(query.limit);
 
-    const clientFilters: Prisma.TodoWhereInput = {
-      ...(query.assignedUserId && { assigneeId: query.assignedUserId }),
-      ...(query.workspaceId && { workspaceId: query.workspaceId }),
-      ...(query.todoGroupId && { todoGroupId: query.todoGroupId }),
-      ...(query.priority && { priority: query.priority }),
-      ...(query.status && { status: query.status }),
-      ...(isMyDayRequest
-        ? {
-            OR: [{ isMyToday: true }, { deadline: deadlineFilter }],
-          }
-        : {
-            ...(query.isMyToday && { isMyToday: query.isMyToday }),
-            ...(deadlineFilter && { deadline: deadlineFilter }),
-          }),
-    };
-
-    const aclFilter: Prisma.TodoWhereInput = {
-      OR: [
-        { userId },
-        { assigneeId: userId },
-        {
-          workspace: {
-            participants: {
-              some: { userId },
-            },
-          },
-        },
-      ],
-    };
-
-    const where: Prisma.TodoWhereInput = {
-      AND: [clientFilters, aclFilter],
-    };
-
-    const todos = (await this.todoRepository.findMany({
+    const todos = await this.todoRepository.findExntendedMany({
       where,
-      ...(query.cursor && { cursor: { id: query.cursor }, skip: 1 }),
-      take: +query.limit + 1,
-      orderBy: { createdAt: "desc" },
-      omit: {
-        userId: true,
-        assigneeId: true,
-        workspaceId: true,
-        todoGroupId: true,
-      },
-      include: {
-        workspace: true,
-        todoGroup: true,
-        user: {
-          select: PUBLIC_USER_SELECT,
-        },
-        assignee: {
-          select: PUBLIC_USER_SELECT,
-        },
-      },
-    })) as unknown as TExtendedTodo[];
+      cursor: query.cursor,
+      take: limit + 1,
+    });
 
     return buildInfinityScrollResponse(todos, query.limit);
   }

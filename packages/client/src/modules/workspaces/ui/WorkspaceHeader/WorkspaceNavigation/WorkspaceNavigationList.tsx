@@ -15,12 +15,6 @@ export const WorkspaceNavigationList: FC<IWorkspaceNavigationListProps> = ({
   return (
     <ul className={styles.workspaceNavigationList}>
       <WorkspaceNavigationItem
-        isActive={pathname === undefined}
-        href={workspaceId}
-      >
-        Home
-      </WorkspaceNavigationItem>
-      <WorkspaceNavigationItem
         isActive={pathname === "all-todos"}
         href={`${workspaceId}/all-todos`}
       >

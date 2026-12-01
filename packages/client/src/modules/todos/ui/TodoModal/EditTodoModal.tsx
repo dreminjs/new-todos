@@ -1,4 +1,4 @@
-import { type FC } from "react";
+import { useMemo, type FC } from "react";
 import {
   CustomDatePicker,
   FormField,
@@ -21,22 +21,30 @@ import {
 } from "../../model/todo.constants";
 import { EditTodoFormBottom } from "./EditFormBottom";
 import styles from "./TodoModal.module.css";
+import { AssigneeSelect } from "./AssigneeSelect";
+import {
+  buildTodoFormSchema,
+  type TCreateTodoForm,
+} from "../../model/buildTodo.schema";
 
 type TEditTodoModalProps = {
   onClose: () => void;
   isOpen: boolean;
-  showAssignee: boolean;
   queryFilters: TFindAllQuery;
-  dto: TCreateTodo & ICreateTodoContext;
+  dto: TCreateTodoForm & ICreateTodoContext;
 };
 
 export const EditTodoModal: FC<TEditTodoModalProps> = ({
   isOpen,
-  showAssignee,
   onClose,
   queryFilters,
   dto,
 }) => {
+  const formSchema = useMemo(
+    () => buildTodoFormSchema(queryFilters.planned),
+    [queryFilters.planned],
+  );
+
   const {
     register,
     control,
@@ -44,8 +52,8 @@ export const EditTodoModal: FC<TEditTodoModalProps> = ({
     watch,
     handleSubmit,
     reset,
-  } = useForm<TCreateTodo>({
-    resolver: zodResolver(todoFormSchema),
+  } = useForm<TCreateTodoForm>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       status: dto.status,
       title: dto.title,
@@ -53,6 +61,7 @@ export const EditTodoModal: FC<TEditTodoModalProps> = ({
       priority: dto.priority,
       deadline: dto.deadline,
       isMyToday: dto.isMyToday,
+      assigneeId: dto.assigneeId,
     },
   });
 
@@ -64,14 +73,14 @@ export const EditTodoModal: FC<TEditTodoModalProps> = ({
   return (
     <Modal onClose={onClose} isOpen={isOpen} title="Edit Todo">
       <form onSubmit={handleSubmit(mutate)} className={styles.todoForm}>
-        <FormField<TCreateTodo>
+        <FormField<TCreateTodoForm>
           name={"title"}
           register={register}
           error={errors.title?.message}
           label={"Title"}
           className={styles.fieldTitle}
         />
-        <FormField<TCreateTodo>
+        <FormField<TCreateTodoForm>
           name={"description"}
           register={register}
           error={errors.description?.message}
@@ -92,6 +101,12 @@ export const EditTodoModal: FC<TEditTodoModalProps> = ({
           name={"isMyToday"}
           control={control}
         />
+        {queryFilters.workspaceId && (
+          <AssigneeSelect
+            workspaceId={queryFilters.workspaceId}
+            control={control}
+          />
+        )}
 
         <Controller
           render={({ field }) => (

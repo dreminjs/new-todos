@@ -16,6 +16,7 @@ type TProps = TExtendedTodo & {
   onChoose?: () => void;
   isLoading?: boolean;
   currentUserId: string;
+  isAvailableToManage: boolean;
 };
 export const TodoItem: FC<TProps> = ({
   title,
@@ -23,6 +24,7 @@ export const TodoItem: FC<TProps> = ({
   priority,
   status,
   onChoose,
+  isAvailableToManage,
   ...props
 }) => {
   const draggingUser = useDraggingTodosStore(
@@ -80,7 +82,7 @@ export const TodoItem: FC<TProps> = ({
         todoGroup={props?.todoGroup}
         workspace={props?.workspace}
         className={clsx(isMutating && styles.todoItemLoading)}
-        disableToClick={props.currentUserId != props?.assignee?.id}
+        disableToClick={!isAvailableToManage}
         description={props.description}
       />
 

@@ -14,14 +14,12 @@ import clsx from "clsx";
 import { useEmitTodoDragPosition } from "../../model/hooks/useEmitTodoDragPosition";
 import { useRemoteTodoDragSync } from "../../model/hooks/useRemoteTodoDragSync";
 type TTodoKanbanBoardProps = {
-  showAssignee?: boolean;
   endpoint?: string;
   todoGroupId?: string;
   queryFilters?: TFindAllQuery;
   dtoContext?: TTodoDtoContext;
 };
 export const TodoKanbanBoard: FC<TTodoKanbanBoardProps> = ({
-  showAssignee,
   endpoint,
   queryFilters,
   dtoContext,
@@ -88,28 +86,24 @@ export const TodoKanbanBoard: FC<TTodoKanbanBoardProps> = ({
       >
         <TodoKanbanColumn
           endpoint={endpoint}
-          showAssignee={showAssignee}
           title={"PENDING"}
           dtoContext={{ ...dtoContext, status: "PENDING" }}
           queryFilters={{ ...queryFilters, status: "PENDING" }}
         />
         <TodoKanbanColumn
           endpoint={endpoint}
-          showAssignee={showAssignee}
           title={"IN PROGRESS"}
           dtoContext={{ ...dtoContext, status: "IN_PROGRESS" }}
           queryFilters={{ ...queryFilters, status: "IN_PROGRESS" }}
         />
         <TodoKanbanColumn
           endpoint={endpoint}
-          showAssignee={showAssignee}
           title={"COMPLETED"}
           queryFilters={{ ...queryFilters, status: "COMPLETED" }}
           dtoContext={{ ...dtoContext, status: "COMPLETED" }}
         />
         <TodoKanbanColumn
           endpoint={endpoint}
-          showAssignee={showAssignee}
           title={"CANCELLED"}
           queryFilters={{ ...queryFilters, status: "CANCELLED" }}
           dtoContext={{ ...dtoContext, status: "CANCELLED" }}
@@ -118,6 +112,7 @@ export const TodoKanbanBoard: FC<TTodoKanbanBoardProps> = ({
       <DragOverlay>
         {activeTodo && (
           <TodoItem
+            isAvailableToManage={false}
             id={activeTodo.id}
             currentUserId={currentUserId}
             isOverlay={true}
