@@ -35,7 +35,7 @@ export class TodoRepository {
     cursor?: string;
     take: number;
   }): Promise<TExtendedTodo[]> {
-    return this.prisma.todo.findMany({
+    return this.findMany({
       ...(params.cursor && { cursor: { id: params.cursor }, skip: 1 }),
       orderBy: {
         createdAt: "desc",
